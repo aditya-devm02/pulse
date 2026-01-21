@@ -7,6 +7,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import VideoLibrary from './pages/VideoLibrary';
 import VideoPlayer from './pages/VideoPlayer';
+import UserManagement from './pages/UserManagement';
 import Navbar from './components/Navbar';
 import './App.css';
 
@@ -14,27 +15,56 @@ function App() {
   return (
     <AuthProvider>
       <SocketProvider>
-        <Router>
+        <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <div className="app">
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route
-                path="/*"
+                path="/"
                 element={
                   <PrivateRoute>
                     <Navbar />
                     <main className="main-content">
-                      <Routes>
-                        <Route path="/" element={<Dashboard />} />
-                        <Route path="/videos" element={<VideoLibrary />} />
-                        <Route path="/videos/:id" element={<VideoPlayer />} />
-                        <Route path="*" element={<Navigate to="/" replace />} />
-                      </Routes>
+                      <Dashboard />
                     </main>
                   </PrivateRoute>
                 }
               />
+              <Route
+                path="/videos"
+                element={
+                  <PrivateRoute>
+                    <Navbar />
+                    <main className="main-content">
+                      <VideoLibrary />
+                    </main>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/videos/:id"
+                element={
+                  <PrivateRoute>
+                    <Navbar />
+                    <main className="main-content">
+                      <VideoPlayer />
+                    </main>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/users"
+                element={
+                  <PrivateRoute>
+                    <Navbar />
+                    <main className="main-content">
+                      <UserManagement />
+                    </main>
+                  </PrivateRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
         </Router>

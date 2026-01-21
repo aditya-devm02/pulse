@@ -56,6 +56,19 @@ const Dashboard = () => {
     setVideos((prev) => [video, ...prev]);
   };
 
+  const handleDeleteVideo = async (videoId) => {
+    if (!window.confirm('Are you sure you want to delete this video? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`/api/videos/${videoId}`);
+      setVideos((prev) => prev.filter((video) => video._id !== videoId));
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to delete video');
+    }
+  };
+
   if (loading) {
     return <div className="loading">Loading...</div>;
   }
@@ -81,7 +94,7 @@ const Dashboard = () => {
         ) : (
           <div className="video-grid">
             {videos.map((video) => (
-              <VideoCard key={video._id} video={video} />
+              <VideoCard key={video._id} video={video} onDelete={handleDeleteVideo} />
             ))}
           </div>
         )}
@@ -90,7 +103,9 @@ const Dashboard = () => {
   );
 };
 
-const VideoCard = ({ video }) => {
+const VideoCard = ({ video, onDelete }) => {
+  const { user } = useAuth();
+  
   const getStatusColor = (status) => {
     switch (status) {
       case 'completed':
@@ -115,11 +130,30 @@ const VideoCard = ({ video }) => {
     return null;
   };
 
+  const canDelete = () => {
+    // Admin can delete any video
+    if (user?.role === 'admin') return true;
+    // Editor can delete their own videos
+    if (user?.role === 'editor' && video.uploadedBy?._id === user._id) return true;
+    return false;
+  };
+
   return (
     <div className="video-card">
       <div className="video-card-header">
         <h3>{video.originalName}</h3>
-        {getSensitivityBadge()}
+        <div className="video-card-actions">
+          {getSensitivityBadge()}
+          {canDelete() && (
+            <button
+              className="delete-video-btn"
+              onClick={() => onDelete(video._id)}
+              title="Delete video"
+            >
+              🗑️
+            </button>
+          )}
+        </div>
       </div>
       <div className="video-card-body">
         <p className="video-info">

@@ -1,8 +1,8 @@
 .navbar {
-  background-color: #2c3e50;
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
   color: white;
   padding: 1rem 0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .navbar-container {
@@ -15,9 +15,15 @@
 }
 
 .navbar-brand {
-  font-size: 1.5rem;
-  font-weight: bold;
+  font-size: 1.75rem;
+  font-weight: 700;
   color: white;
+  letter-spacing: 1px;
+  transition: transform 0.2s;
+}
+
+.navbar-brand:hover {
+  transform: scale(1.05);
 }
 
 .navbar-links {
@@ -28,11 +34,24 @@
 
 .navbar-links a {
   color: white;
-  transition: opacity 0.2s;
+  transition: all 0.2s;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
 .navbar-links a:hover {
-  opacity: 0.8;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.user-mgmt-link {
+  background-color: rgba(231, 76, 60, 0.2) !important;
+  border: 2px solid rgba(231, 76, 60, 0.5);
+}
+
+.user-mgmt-link:hover {
+  background-color: rgba(231, 76, 60, 0.3) !important;
 }
 
 .navbar-user {
@@ -40,26 +59,61 @@
   align-items: center;
   gap: 1rem;
   margin-left: 2rem;
+  padding-left: 2rem;
+  border-left: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.username-display {
+  font-weight: 600;
+  font-size: 1rem;
 }
 
 .role-badge {
-  background-color: #3498db;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.875rem;
-  text-transform: capitalize;
+  padding: 0.35rem 0.9rem;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.role-badge-admin {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  animation: pulse-glow 2s infinite;
+}
+
+.role-badge-editor {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.role-badge-viewer {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 2px 6px rgba(231, 76, 60, 0.4);
+  }
+  50% {
+    box-shadow: 0 2px 12px rgba(231, 76, 60, 0.8);
+  }
 }
 
 .logout-btn {
   background-color: #e74c3c;
   color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  transition: background-color 0.2s;
+  padding: 0.5rem 1.2rem;
+  border-radius: 6px;
+  transition: all 0.2s;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .logout-btn:hover {
   background-color: #c0392b;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -71,5 +125,14 @@
   .navbar-links {
     flex-wrap: wrap;
     justify-content: center;
+    gap: 1rem;
+  }
+
+  .navbar-user {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    padding-top: 1rem;
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
   }
 }

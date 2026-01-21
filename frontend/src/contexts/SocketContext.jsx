@@ -2,11 +2,11 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 
-const SocketContext = createContext();
+const SocketContext = createContext(undefined);
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
-  if (!context) {
+  if (context === undefined) {
     throw new Error('useSocket must be used within a SocketProvider');
   }
   return context;
@@ -32,6 +32,12 @@ export const SocketProvider = ({ children }) => {
       return () => {
         newSocket.close();
       };
+    } else {
+      // Clear socket if user logs out
+      if (socket) {
+        socket.close();
+        setSocket(null);
+      }
     }
   }, [isAuthenticated, user]);
 

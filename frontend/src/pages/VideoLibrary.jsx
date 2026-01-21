@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { useAuth } from '../contexts/AuthContext';
 import './VideoLibrary.css';
 
 const VideoLibrary = () => {
@@ -12,10 +13,27 @@ const VideoLibrary = () => {
   });
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const { user } = useAuth();
+  const [users, setUsers] = useState([]);
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
     fetchVideos();
   }, [filters, page]);
+
+  useEffect(() => {
+    // Load users for assignment (admin only)
+    const loadUsers = async () => {
+      if (user?.role !== 'admin') return;
+      try {
+        const res = await axios.get('/api/users');
+        setUsers(res.data);
+      } catch (error) {
+        console.error('Error fetching users for assignment', error);
+      }
+    };
+    loadUsers();
+  }, [user]);
 
   const fetchVideos = async () => {
     try {
@@ -38,6 +56,37 @@ const VideoLibrary = () => {
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
     setPage(1);
+  };
+
+  const handleAssign = async (videoId, viewerIds) => {
+    // Allow assigning to zero (to clear) or many viewers
+    if (!Array.isArray(viewerIds)) return;
+    setAssigning(true);
+    try {
+      await axios.patch(`/api/videos/${videoId}/assign`, {
+        assignedUserIds: viewerIds
+      });
+      // Refresh to show updated assignments
+      fetchVideos();
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to assign video');
+    } finally {
+      setAssigning(false);
+    }
+  };
+
+  const handleDeleteVideo = async (videoId) => {
+    if (!window.confirm('Are you sure you want to delete this video? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`/api/videos/${videoId}`);
+      // Refresh the video list
+      fetchVideos();
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to delete video');
+    }
   };
 
   const getStatusColor = (status) => {
@@ -99,17 +148,39 @@ const VideoLibrary = () => {
       ) : (
         <>
           <div className="video-grid">
-            {videos.map((video) => (
+            {videos.map((video) => {
+              const canDelete = () => {
+                // Admin can delete any video
+                if (user?.role === 'admin') return true;
+                // Editor can delete their own videos
+                if (user?.role === 'editor' && video.uploadedBy?._id === user._id) return true;
+                return false;
+              };
+
+              const viewerOptions = users.filter((u) => u.role === 'viewer');
+
+              return (
               <div key={video._id} className="video-card">
                 <div className="video-card-header">
                   <h3>{video.originalName}</h3>
-                  {video.sensitivityStatus && (
-                    <span
-                      className={`sensitivity-badge ${video.sensitivityStatus}`}
-                    >
-                      {video.sensitivityStatus === 'flagged' ? 'Flagged' : 'Safe'}
-                    </span>
-                  )}
+                  <div className="video-card-actions">
+                    {video.sensitivityStatus && (
+                      <span
+                        className={`sensitivity-badge ${video.sensitivityStatus}`}
+                      >
+                        {video.sensitivityStatus === 'flagged' ? 'Flagged' : 'Safe'}
+                      </span>
+                    )}
+                    {canDelete() && (
+                      <button
+                        className="delete-video-btn"
+                        onClick={() => handleDeleteVideo(video._id)}
+                        title="Delete video"
+                      >
+                        🗑️
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="video-card-body">
                   <p className="video-info">
@@ -150,6 +221,34 @@ const VideoLibrary = () => {
                       {video.assignedTo.map((u) => u.username).join(', ')}
                     </p>
                   )}
+                  {user?.role === 'admin' && viewerOptions.length > 0 && (
+                    <div className="assign-row">
+                      <select
+                        className="assign-select"
+                        multiple
+                        value={
+                          Array.isArray(video.assignedTo)
+                            ? video.assignedTo
+                                .filter((u) => u.role === 'viewer')
+                                .map((u) => u._id)
+                            : []
+                        }
+                        onChange={(e) => {
+                          const selectedIds = Array.from(
+                            e.target.selectedOptions
+                          ).map((opt) => opt.value);
+                          handleAssign(video._id, selectedIds);
+                        }}
+                        disabled={assigning}
+                      >
+                        {viewerOptions.map((viewer) => (
+                          <option key={viewer._id} value={viewer._id}>
+                            {viewer.username}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
                 {video.status === 'completed' && (
                   <Link
@@ -160,7 +259,8 @@ const VideoLibrary = () => {
                   </Link>
                 )}
               </div>
-            ))}
+            );
+            })}
           </div>
 
           {totalPages > 1 && (

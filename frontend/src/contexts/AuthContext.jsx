@@ -17,22 +17,26 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token'));
 
   useEffect(() => {
+    // Configure axios with token if it exists
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       fetchUser();
     } else {
       setLoading(false);
     }
-  }, [token]);
+  }, []);
 
   const fetchUser = async () => {
     try {
       const response = await axios.get('/api/auth/me');
       setUser(response.data);
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching user:', error);
-      logout();
-    } finally {
+      // Token is invalid or expired, clear it
+      localStorage.removeItem('token');
+      setToken(null);
+      delete axios.defaults.headers.common['Authorization'];
       setLoading(false);
     }
   };
@@ -41,10 +45,13 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await axios.post('/api/auth/login', { email, password });
       const { token: newToken, ...userData } = response.data;
+      
+      // Save token
       setToken(newToken);
       localStorage.setItem('token', newToken);
       axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
       setUser(userData);
+      
       return { success: true };
     } catch (error) {
       return {
@@ -64,10 +71,13 @@ export const AuthProvider = ({ children }) => {
         organization
       });
       const { token: newToken, ...userData } = response.data;
+      
+      // Save token
       setToken(newToken);
       localStorage.setItem('token', newToken);
       axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
       setUser(userData);
+      
       return { success: true };
     } catch (error) {
       return {
@@ -90,7 +100,8 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
-    isAuthenticated: !!user
+    isAuthenticated: !!user,
+    token
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

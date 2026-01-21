@@ -64,6 +64,13 @@
   word-break: break-word;
 }
 
+.video-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
 .sensitivity-badge {
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
@@ -134,6 +141,40 @@
 
 .view-video-btn:hover {
   background-color: #2980b9;
+}
+
+.delete-video-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+  opacity: 0.7;
+}
+
+.delete-video-btn:hover {
+  opacity: 1;
+  background-color: #fee;
+  transform: scale(1.1);
+}
+
+.delete-video-btn:active {
+  transform: scale(0.95);
+}
+
+.assign-row {
+  margin-top: 0.75rem;
+}
+
+.assign-select {
+  width: 100%;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: #fff;
 }
 
 .no-videos {
